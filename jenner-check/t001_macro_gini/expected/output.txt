@@ -1,0 +1,14 @@
+                                                   The Jenner System                05:57 Monday, December 7, 2026     1
+
+                                         Obs      gini     effectif    moyenne
+
+                                          1     0.30065       16       2043.75
+
+
+                                                   The Jenner System                05:57 Monday, December 7, 2026     2
+
+                                      Obs    grp      gini     effectif    moyenne
+
+                                       1      A     0.21714        7       2142.86
+                                       2      B     0.34652        9       1966.67
+

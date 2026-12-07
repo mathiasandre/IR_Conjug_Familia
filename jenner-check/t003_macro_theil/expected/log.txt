@@ -1,0 +1,58 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          %MACRO THEIL(data=,var=,pond=,crit=,Out=_Theil_,Where=);
+5          	%global theil;
+6               options nonotes dquote;run;
+7               data &out(keep=&var &pond &crit _xlogx);
+8               set &data;
+9          	 &var = abs(&var);
+10         	 if &var ne 0 then do;
+11              _xlogx=&var*log(&var);end;
+12         	  else do; _xlogx=0;end;
+13              proc summary data=&out;class &crit;
+14              var &var _xlogx;
+15              %if &pond ne %then %do;weight &pond;%end;
+16              output out=&out mean(&var)=&var mean(_xlogx)=_xlogx
+17                         sum(&var)=_mas;
+18              data &out(keep=&crit &var _freq_ theil part);
+19              set &out end=fin ;
+20              retain pcum1 0 pcum2 0 ttot mtot motot;
+21         	 if &var ne 0 then do;
+22              	theil=-log(&var)+_xlogx/&var; end;
+23         	 else do; theil=0;end;
+24              if _n_=1 then do;mtot=_mas;ttot=theil;
+25                      motot=&var;end;
+26              else do;
+27                thexp=_mas*theil/mtot;
+28                pexp=thexp/ttot;pcum1=pcum1+pexp;
+29                pcum2=pcum2+(_mas/mtot)*log(&var/motot)/ttot;
+30              end;
+31              if fin then part=100*pcum2;
+32              label &var="Moyenne" _freq_="Effectif"
+33                    theil="Theil" part="Part expliquee (en %)";
+34         	 call symput('theil',theil);
+35              proc print label data=&out;id &crit;
+36              var &var _freq_ theil part;
+37              title2 "Indice de THEIL pour la variable &var";
+38              run;title2 ;options notes;run;
+39         %MEND THEIL;
+40
+41         data revenus;
+42           input id grp $ rev pond;
+43           datalines;
+56         ;
+57         run;
+NOTE: DATA WORK.REVENUS
+
+NOTE: Processing inline DATALINES (12 lines)
+
+NOTE: The data set WORK.REVENUS has 12 observations and 4 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+58
+59         %theil(data=revenus,var=rev,pond=pond,crit=grp);
+60         %put theil=&theil;
+theil=0.2016290703

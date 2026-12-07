@@ -1,0 +1,96 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          %Macro Gini(data=,var=,pond=,crit=,pseudo=,where=,out=_gini_);
+5          %global gini;
+6               proc sort data=&data
+7
+8                    out=&out(keep=&var &pond &pseudo &crit);
+9               by &crit &var;run;
+10
+11              %if &pseudo= %then %let pseudo=&var;
+12              %if &pond= %then %let pond=1; %*pond doit absolument être entier !;
+13
+14              data &out(keep=&crit effectif moyenne gini);
+15              set &out end=fin; by &crit &var;
+16              retain _eff 0 gini 0 _pond 0 _mass 0 _moy 0;
+17              %if &crit ne %then %do;
+18                 if first.&crit then do; _eff=0; _mass=0; gini=0; end;
+19              %end;
+20         	     _mass=_mass+&pond*&pseudo;
+21         	     gini=gini+&pond*&pseudo*(2*_eff+&pond+1)/2;
+22         		 _eff=_eff+&pond;
+23         	     %if &crit ne %then %do; if last.&crit then do; %end;
+24         	     %else %do; if fin then do; %end;
+25         	     gini=2*gini/(_mass*_eff)-1-1/_eff;_moy=_mass/_eff;
+26         	     effectif=_eff;moyenne=_moy;
+27         	     label effectif="Frequence" moyenne="Moyenne de &pseudo" gini="Gini";
+28         		 call symput ('gini',gini);
+29         	     output;
+30         		 end;
+31         	 run;
+32         %MEND gini;
+33
+34         data revenus;
+35           input id grp $ rev pond;
+36           datalines;
+49         ;
+50         run;
+NOTE: DATA WORK.REVENUS
+
+NOTE: Processing inline DATALINES (12 lines)
+
+NOTE: The data set WORK.REVENUS has 12 observations and 4 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+51
+52         %Gini(data=revenus,var=rev,pond=pond);
+NOTE: PROC SORT data=WORK.REVENUS
+
+NOTE: There were 12 observations read from the data set WORK.REVENUS.
+NOTE: The data set WORK._GINI_ has 12 observations and 2 variables.
+NOTE: PROC SORT statement used.
+NOTE: DATA WORK._GINI_
+
+NOTE: Numeric values have been converted to character values at the places given by: (Line):(Column).
+
+NOTE: There were 12 observations read from the data set WORK._GINI_.
+NOTE: The data set WORK._GINI_ has 1 observations and 3 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+53         proc print data=_gini_; run;
+NOTE: PROC PRINT data=WORK._GINI_
+
+
+NOTE: There were 1 observations read from the data set WORK._GINI_.
+NOTE: PROC PRINT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+54         %put gini=&gini;
+55         %Gini(data=revenus,var=rev,pond=pond,crit=grp);
+gini=0.3006498471
+NOTE: PROC SORT data=WORK.REVENUS
+
+NOTE: There were 12 observations read from the data set WORK.REVENUS.
+NOTE: The data set WORK._GINI_ has 12 observations and 3 variables.
+NOTE: PROC SORT statement used.
+NOTE: DATA WORK._GINI_
+
+NOTE: Numeric values have been converted to character values at the places given by: (Line):(Column).
+
+NOTE: There were 12 observations read from the data set WORK._GINI_.
+NOTE: The data set WORK._GINI_ has 2 observations and 4 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+56         proc print data=_gini_; run;
+NOTE: PROC PRINT data=WORK._GINI_
+
+
+NOTE: There were 2 observations read from the data set WORK._GINI_.
+NOTE: PROC PRINT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds

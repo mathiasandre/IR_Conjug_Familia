@@ -1,0 +1,19 @@
+{
+  "_captured_at": "2026-12-07T06:00:00Z",
+  "_captured_run_id": "r_e4f473d33a764ed2bafd6246a25876a3",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: The data set WORK.REVENUS has 12 observations and 4 variables.",
+    "NOTE: There were 12 observations read from the data set WORK.REVENUS.",
+    "NOTE: The data set WORK._GINI_ has 12 observations and 2 variables."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

@@ -1,0 +1,131 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          %MACRO ATKIN(Data=,var=,POND=,CRIT=,Out=_atkin_,where=);
+5               *        INDICES DE ATKINSON
+6                                  A  1/A
+7                     I=1-(SUM(R/M)  );
+8               options nonotes dquote;run;
+9               %if &crit = %then %do;
+10                data &out(keep=&var &pond &crit);
+11                set &data(where=((&var>0)
+12                     %if &where ne %then %do;%str(&) &where %end; ) );
+13              %end;
+14              %else %do;
+15              proc sort data=&data(where=((&var>0)
+16                     %if &where ne %then %do;%str(&) &where %end; ) )
+17                out=&out(keep=&var &pond &crit);by &crit;
+18              %end;
+19              proc summary data=&out;
+20              %if &crit ne %then %do;class &crit;%end;
+21              var &var;
+22              %if &pond ne %then %do;weight &pond;%end;
+23              output out=_ATK mean=_mvar ;
+24              data &out;
+25              if _n_=1 then set _ATK(where=(_type_=0) rename=(_mvar=_mx));
+26              %if &crit ne %then %do;
+27                merge &out _ATK(where=(_type_=1));by &crit;
+28                _rap=&var/_mvar;
+29                _c075_=_rap**0.75;_c050_=sqrt(_rap);_c025_=_rap**0.25;
+30                _c0_=log(_rap);_cm025_=1/_c025_;_cm050_=1/_c050_;
+31                _cm075_=1/_c075_;_cm1_=1/_rap;_cm2_=1/(_rap*_rap);
+32                _cm5_=1/(_rap**5);_cm10_=1/(_rap**10);
+33              %end;
+34              %else %do;set &out;%end;
+35              _rap=&var/_mx;
+36              _a075_=_rap**0.75;_a050_=sqrt(_rap);_a025_=_rap**0.25;
+37              _a0_=log(_rap);_am025_=1/_a025_;_am050_=1/_a050_;
+38              _am075_=1/_a075_;_am1_=1/_rap;_am2_=1/(_rap*_rap);
+39              _am5_=1/(_rap**5);_am10_=1/(_rap**10);
+40              proc summary data=&out;var
+41               _a075_ _a050_ _a025_ _a0_ _am025_ _am050_ _am075_ _am1_ _am2_
+42               _am5_ _am10_
+43               %If &crit ne %then %do;
+44                 _c075_ _c050_ _c025_ _c0_ _cm025_ _cm050_ _cm075_ _cm1_ _cm2_
+45                 _cm5_ _cm10_ %end;;
+46              %if &crit ne %then %do;class &crit;%end;
+47              %if &pond ne %then %do;weight &pond;%end;
+48              output out=&out mean= ;
+49              data &out(drop=_type_
+50               %If &crit ne %then %do;
+51                 _c075_ _c050_ _c025_ _c0_ _cm025_ _cm050_ _cm075_ _cm1_ _cm2_
+52                 _cm5_ _cm10_ %end;);
+53              set &out;
+54              _a075_=1-(_a075_**(1/0.75));_a050_=1-_a050_*_a050_;
+55              _a025_=1-(_a025_**4);_a0_=1-exp(_a0_);
+56              _am025_=1-1/(_am025_**4);_am050_=1-1/(_am050_*_am050_);
+57              _am075_=1-1/(_am075_**(1/0.75));_am1_=1-1/_am1_;
+58              _am2_=1-1/(sqrt(_am2_));_am5_=1-1/(_am5_**0.2);
+59              _am10_=1-1/(_am10_**0.1);
+60               %If &crit ne %then %do;
+61               if _n_>1 then do;
+62                _a075_=1-(_c075_**(1/0.75));_a050_=1-_c050_*_c050_;
+63                _a025_=1-(_c025_**4);_a0_=1-exp(_c0_);
+64                _am025_=1-1/(_cm025_**4);_am050_=1-1/(_cm050_*_cm050_);
+65                _am075_=1-1/(_cm075_**(1/0.75));_am1_=1-1/_cm1_;
+66                _am2_=1-1/(sqrt(_cm2_));_am5_=1-1/(_cm5_**0.2);
+67                _am10_=1-1/(_cm10_**0.1);
+68               end;%end;
+69              label _a075_="Norme 0.75" _a050_="Norme 0.50"
+70                    _a025_="Norme 0.25" _a0_="Norme 0"
+71                    _am025_="Norme -0.25" _am050_="Norme -0.50"
+72                    _am075_="Norme -0.75" _am1_="Norme -1"
+73                    _am2_="Norme -2" _am5_="Norme -5" _am10_="Norme -10";
+74              proc print data=&out label;
+75              var &crit
+76               _a075_ _a050_ _a025_ _a0_ _am025_ _am050_ _am075_ _am1_ _am2_
+77               _am5_ _am10_ ;
+78              title2 "Indicateurs d'Atkinson pour la variable &var";
+79              run;title2;options notes;run;
+80         	 %global atkin75;
+81         	 %global atkin50;
+82         	 %global atkin25;
+83         	 %global atkin0;
+84         	data _null_;
+85         	set &out;
+86         	call symput('atkin75',_a075_);
+87         	call symput('atkin50',_a050_);
+88         	call symput('atkin25',_a025_);
+89         	call symput('atkin0',_a0_);
+90         	run;
+91         %MEND ATKIN;
+92         %macro atkin0(Data=,var=,POND=,CRIT=,Out=_atkin_,where=);
+93         %atkin(Data=&data,var=&var,POND=&pond,CRIT=&crit,Out=&out,where=&where);
+94         %mend atkin0;
+95         %macro atkin25(Data=,var=,POND=,CRIT=,Out=_atkin_,where=);
+96         %atkin(Data=&data,var=&var,POND=&pond,CRIT=&crit,Out=&out,where=&where);
+97         %mend atkin25;
+98         %macro atkin50(Data=,var=,POND=,CRIT=,Out=_atkin_,where=);
+99         %atkin(Data=&data,var=&var,POND=&pond,CRIT=&crit,Out=&out,where=&where);
+100        %mend atkin50;
+101        %macro atkin75(Data=,var=,POND=,CRIT=,Out=_atkin_,where=);
+102        %atkin(Data=&data,var=&var,POND=&pond,CRIT=&crit,Out=&out,where=&where);
+103        %mend atkin75;
+104
+105        data revenus;
+106          input id grp $ rev pond;
+107          datalines;
+120        ;
+121        run;
+NOTE: DATA WORK.REVENUS
+
+NOTE: Processing inline DATALINES (12 lines)
+
+NOTE: The data set WORK.REVENUS has 12 observations and 4 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+122
+123
+124        %atkin(data=revenus,var=rev,pond=pond);
+NOTE: DATA _null_
+
+NOTE: Numeric values have been converted to character values at the places given by: (Line):(Column).
+
+NOTE: There were 1 observations read from the data set WORK._ATKIN_.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+125        %put atkin50=&atkin50;
+atkin50=0.0707377027

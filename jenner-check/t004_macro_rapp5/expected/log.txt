@@ -1,0 +1,61 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          %MACRO rapp5(data=,var=,pond=,Out=_rapp5_);
+5          proc sort data=&data; by &var; run;
+6          	proc univariate noprint data=&data;
+7          		var &var;
+8          		output out=temp_bidon2 pctlpts=20 80 pctlpre=quant
+9          				pctlname=i1 i2;
+10         		freq &pond;
+11         	run;
+12         %global rapp5;
+13         data temp_bidon2;
+14         set temp_bidon2;
+15         rapp=quanti2/quanti1;
+16         call symput('rapp5',rapp);
+17         run;
+18
+19         	proc sql;
+20         	drop table temp_bidon2;
+21         	quit;
+22         %mend rapp5;
+23
+24         data revenus;
+25           input id grp $ rev pond;
+26           datalines;
+39         ;
+40         run;
+NOTE: DATA WORK.REVENUS
+
+NOTE: Processing inline DATALINES (12 lines)
+
+NOTE: The data set WORK.REVENUS has 12 observations and 4 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+41
+42         %rapp5(data=revenus,var=rev,pond=pond);
+NOTE: PROC SORT data=WORK.REVENUS
+
+NOTE: There were 12 observations read from the data set WORK.REVENUS.
+NOTE: The data set WORK.REVENUS has 12 observations and 4 variables.
+NOTE: PROC SORT statement used.
+NOTE: PROC UNIVARIATE
+NOTE: Output dataset WORK.TEMP_BIDON2 has 1 observations and 2 variables.
+NOTE: DATA WORK.TEMP_BIDON2
+
+NOTE: Numeric values have been converted to character values at the places given by: (Line):(Column).
+
+NOTE: There were 1 observations read from the data set WORK.TEMP_BIDON2.
+NOTE: The data set WORK.TEMP_BIDON2 has 1 observations and 3 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC SQL 
+
+NOTE: Table WORK.TEMP_BIDON2 has been dropped.
+NOTE: PROC SQL statement used.
+43         %put rapp5=&rapp5;
+rapp5=2.2727272727

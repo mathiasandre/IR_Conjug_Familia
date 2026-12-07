@@ -1,0 +1,11 @@
+                                                   The Jenner System                05:57 Monday, December 7, 2026     1
+                                          Indice de THEIL pour la variable rev
+
+                                                                               Part
+                                                                            expliquee
+                                   grp    Moyenne    Effectif     Theil       (en %)
+
+                                          2043.75       12       0.14637      .
+                                    A     2142.86        5       0.07918      .
+                                    B     1966.67        7       0.20163     0.62273
+

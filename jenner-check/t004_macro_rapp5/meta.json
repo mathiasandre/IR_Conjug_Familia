@@ -1,0 +1,7 @@
+{
+  "bundle": "t004_macro_rapp5",
+  "source_file": "simul SAS/pgm/99utiles/indices.sas",
+  "source_blob_sha": "c45a79247cde566ae5f11715f98f2295abee689c",
+  "source_commit": "419805e79f4d5a55a2e0810004b04f335a640645",
+  "notes": "Their %rapp5 macro (P80/P20 ratio) from indices.sas on 12 mock weighted income rows. Source file converted from Latin-1 to UTF-8."
+}

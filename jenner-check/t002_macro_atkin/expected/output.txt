@@ -1,0 +1,8 @@
+                                                   The Jenner System                05:57 Monday, December 7, 2026     1
+                                      Indicateurs d'Atkinson pour la variable rev
+
+          Norme      Norme     Norme               Norme     Norme     Norme     Norme     Norme     Norme     Norme
+  Obs     0.75       0.50       0.25    Norme 0    -0.25     -0.50     -0.75       -1        -2        -5       -10
+
+   1    0.036017   0.070738   0.10398   0.13558   0.16546   0.19353   0.21979   0.24423   0.32503   0.45440   0.52622
+
